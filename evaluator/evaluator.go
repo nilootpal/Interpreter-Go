@@ -105,6 +105,10 @@ func evalIdentifier(node *ast.Identifier, env *object.Environment) object.Object
 		return val
 	}
 
+	if builtin, ok := builtins[node.Value]; ok {
+		return builtin
+	}
+
 	return newError("identifier not found: %s", node.Value)
 }
 
@@ -251,6 +255,8 @@ func applyFunction(fn object.Object, args []object.Object) object.Object {
 		extendedEnv := extendFunctionEnv(fn, args)
 		evaluated := Eval(fn.Body, extendedEnv)
 		return unwrapReturnValue(evaluated)
+	case *object.Builtin:
+		return fn.Fn(args...)
 	default:
 		return newError("not a function: %s", fn.Type())
 	}
